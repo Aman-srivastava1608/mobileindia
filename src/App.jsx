@@ -8,7 +8,7 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Headset,
   Layers3, MapPin, Menu, MessageCircle, ShieldCheck, Smartphone, X,
 } from 'lucide-react'
-import { accessories, brands, gallery, navigation, phones, store } from './data'
+import { accessories, brands, gallery, laptopBrands, navigation, phones, store } from './data'
 
 const media = import.meta.glob('./media/*.webp', { eager: true, import: 'default' })
 const asset = name => media[`./media/${name}.webp`]
@@ -171,6 +171,31 @@ function ProductCard({ item }) {
   </article>
 }
 
+function LaptopShowcase() {
+  const [selected, setSelected] = useState(laptopBrands[0])
+
+  return <section id="laptops" className="shell section laptop-section">
+    <div className="laptop-feature panel" data-reveal>
+      <div className="laptop-copy">
+        <p className="eyebrow">Multi-brand laptop showcase</p>
+        <h2>Find your laptop.</h2>
+        <p>Explore laptop families for study, everyday work, creative projects and gaming.</p>
+        <div className="laptop-options" role="group" aria-label="Laptop brands">
+          {laptopBrands.map(brand => <button key={brand.name} type="button"
+            aria-pressed={brand === selected} onClick={() => setSelected(brand)}>{brand.name}</button>)}
+        </div>
+        <div className="laptop-selection" aria-live="polite">
+          <h3>{selected.name}</h3>
+          <p>{selected.families}</p>
+        </div>
+        <p className="note">Illustrative lineup. Confirm models and availability with the showroom.</p>
+        <a className="text-link" href="#contact">Ask about laptops <ArrowUpRight size={17} /></a>
+      </div>
+      <div className="laptop-art"><Photo image="laptops" alt="Illustrative slim and gaming laptops under blue studio lighting" /></div>
+    </div>
+  </section>
+}
+
 function Gallery() {
   const dialog = useRef(null)
   const trigger = useRef(null)
@@ -261,8 +286,8 @@ export default function App() {
       const tick = time => lenis.raf(time * 1000)
       lenis.on('scroll', ScrollTrigger.update)
       gsap.ticker.add(tick)
-      gsap.to('.mac-art img', { yPercent: -8, scale: 1.13, ease: 'none',
-        scrollTrigger: { trigger: '.mac', start: 'top bottom', end: 'bottom top', scrub: true },
+      gsap.to('.laptop-art img', { yPercent: -8, scale: 1.13, ease: 'none',
+        scrollTrigger: { trigger: '.laptop-feature', start: 'top bottom', end: 'bottom top', scrub: true },
       })
       return () => { gsap.ticker.remove(tick); lenis.destroy() }
     })
@@ -279,13 +304,7 @@ export default function App() {
         <SectionHeading label="Smartphone collection" title="Meet the flagships.">Explore an illustrative lineup. Confirm models and availability with the showroom.</SectionHeading>
         <div className="product-grid grid md:grid-cols-3">{phones.map(item => <ProductCard key={item.name} item={item} />)}</div>
       </section>
-      <section id="macbook" className="shell section mac-section">
-        <div className="mac panel" data-reveal>
-          <div className="mac-copy"><p className="eyebrow">MacBook showcase</p><h2>Find your Mac.</h2><p>Explore two distinct laptop families, from the thin MacBook Air to the performance-focused MacBook Pro.</p>
-            <a className="text-link" href="#contact">Ask about MacBook <ArrowUpRight size={17} /></a></div>
-          <div className="mac-art"><Photo image="macbook" alt="Illustrative MacBook Air and MacBook Pro product render" /></div>
-        </div>
-      </section>
+      <LaptopShowcase />
       <section id="accessories" className="shell section">
         <SectionHeading label="Accessories" title="Tech for every day.">From your morning commute to your desk, find the accessories that fit your routine.</SectionHeading>
         <div className="bento">{accessories.map(item => <article className={`panel accessory ${item.image}`} key={item.name} data-reveal>

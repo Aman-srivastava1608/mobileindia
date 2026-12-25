@@ -11,7 +11,21 @@ export const brands = [
 
 export const navigation = [
   ['Home', 'home'], ['Brands', 'brands'], ['Smartphones', 'smartphones'],
-  ['Accessories', 'accessories'], ['About Us', 'about'], ['Contact', 'contact'],
+  ['Laptops', 'laptops'], ['Accessories', 'accessories'], ['About Us', 'about'], ['Contact', 'contact'],
+]
+
+export const laptopBrands = [
+  { name: 'HP', families: 'Pavilion · Envy · Victus' },
+  { name: 'Dell', families: 'Inspiron · XPS · Alienware' },
+  { name: 'Lenovo', families: 'IdeaPad · Yoga · Legion' },
+  { name: 'ASUS', families: 'Vivobook · Zenbook · ROG' },
+  { name: 'Acer', families: 'Aspire · Swift · Nitro' },
+  { name: 'MSI', families: 'Modern · Prestige · Stealth' },
+  { name: 'Samsung', families: 'Galaxy Book · Galaxy Book Pro · Galaxy Book Ultra' },
+  { name: 'Microsoft', families: 'Surface Laptop · Surface Laptop Go' },
+  { name: 'LG', families: 'LG gram · LG gram Pro' },
+  { name: 'Gigabyte', families: 'AORUS · AERO · G Series' },
+  { name: 'Infinix', families: 'INBook · GT Book' },
 ]
 
 const mapPin = '26.1490397,85.3910825'
