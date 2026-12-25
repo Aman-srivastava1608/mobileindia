@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { LazyMotion, domAnimation, useReducedMotion } from 'framer-motion'
+import { LazyMotion, domAnimation, useAnimationControls, useReducedMotion } from 'framer-motion'
 import * as m from 'framer-motion/m'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
 import {
   ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Headset,
-  Layers3, MapPin, Menu, MessageCircle, ShieldCheck, Smartphone, X,
+  Layers3, MapPin, Menu, MessageCircle, Phone, ShieldCheck, Smartphone, X,
 } from 'lucide-react'
 import { accessories, brands, gallery, laptopBrands, navigation, phones, store } from './data'
+import { business } from './business'
 
 const media = import.meta.glob('./media/*.webp', { eager: true, import: 'default' })
 const asset = name => media[`./media/${name}.webp`]
-gsap.registerPlugin(ScrollTrigger)
 
 function Brand() {
   return <a className="identity" href="#home" aria-label="Sri Mobile India home">
@@ -87,13 +84,22 @@ function Photo({ image, alt, className = '' }) {
 function Hero() {
   const art = useRef(null)
   const reduced = useReducedMotion()
-  const [intro, setIntro] = useState(() => !matchMedia('(prefers-reduced-motion:reduce)').matches)
+  const controls = useAnimationControls()
+  const [intro, setIntro] = useState(false)
 
   useEffect(() => {
-    if (!intro) return
+    if (reduced || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    setIntro(true)
+    controls.set('hidden')
+    controls.start('visible')
     const timer = setTimeout(() => setIntro(false), 520)
-    return () => clearTimeout(timer)
-  }, [intro])
+    return () => {
+      clearTimeout(timer)
+      controls.stop()
+      controls.set('visible')
+      setIntro(false)
+    }
+  }, [controls, reduced])
 
   return <section id="home" className="hero" onPointerMove={event => {
     if (reduced || event.pointerType !== 'mouse') return
@@ -105,14 +111,14 @@ function Hero() {
     art.current.style.removeProperty('--py')
   }}>
     {intro && <div className="loader" aria-hidden="true"><span className="mark"><Smartphone /></span></div>}
-    <div ref={art} className="hero-art" aria-hidden="true">
+    <div ref={art} className="hero-art">
       <picture>
         <source media="(max-width: 760px)" srcSet={asset('hero-mobile')} />
-        <img src={asset('hero')} alt="" fetchPriority="high" width="1536" height="1024" />
+        <img src={asset('hero')} alt="Two flagship smartphones and a laptop in blue studio lighting" fetchPriority="high" width="1536" height="1024" />
       </picture>
     </div>
     <div className="shell hero-inner">
-      <LazyMotion features={domAnimation} strict><m.div className="hero-copy" initial={reduced ? false : 'hidden'} animate="visible"
+      <LazyMotion features={domAnimation} strict><m.div className="hero-copy" initial={false} animate={controls}
         variants={{ visible: { transition: { staggerChildren: .12, delayChildren: .2 } } }}>
         {[
           <p className="eyebrow location"><span /> MUZAFFARPUR, BIHAR</p>,
@@ -242,10 +248,10 @@ function Visit() {
     <div className="visit panel" data-reveal>
       <div><p className="eyebrow">Visit our store</p><h2>See it in person.</h2>
       <address><strong>Sri Mobile India</strong><br />{store.address}</address>
-      {store.phone && <p><a href={`tel:${store.phone}`}>{store.phone}</a></p>}
       {store.email && <p><a href={`mailto:${store.email}`}>{store.email}</a></p>}
       <div className="actions">
         <Action href={store.directions} external>Get Directions <ArrowUpRight size={17} /></Action>
+        {store.phone && <Action href={`tel:${store.phone}`} secondary><Phone size={17} /> Call {business.displayPhone}</Action>}
         {whatsapp && <Action href={`https://wa.me/${whatsapp}`} secondary external><MessageCircle size={17} /> WhatsApp enquiry</Action>}
       </div>
       {!whatsapp && <p className="note">WhatsApp enquiries will be available when the showroom number is published.</p>}</div>
@@ -273,25 +279,12 @@ function Footer() {
 export default function App() {
   const page = useRef(null)
   useEffect(() => {
-    const motion = gsap.matchMedia()
-    motion.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.utils.toArray('[data-reveal]', page.current).forEach(element => {
-        gsap.from(element, { opacity: 0, y: 24, duration: .7, ease: 'power2.out',
-          scrollTrigger: { trigger: element, start: 'top 96%', once: true },
-        })
-      })
-    })
-    motion.add('(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-      const lenis = new Lenis()
-      const tick = time => lenis.raf(time * 1000)
-      lenis.on('scroll', ScrollTrigger.update)
-      gsap.ticker.add(tick)
-      gsap.to('.laptop-art img', { yPercent: -8, scale: 1.13, ease: 'none',
-        scrollTrigger: { trigger: '.laptop-feature', start: 'top bottom', end: 'bottom top', scrub: true },
-      })
-      return () => { gsap.ticker.remove(tick); lenis.destroy() }
-    })
-    return () => motion.revert()
+    let stop
+    let active = true
+    import('./scroll-motion').then(({ startScrollMotion }) => {
+      if (active) stop = startScrollMotion(page.current)
+    }).catch(error => console.error('Could not initialize scroll animations.', error))
+    return () => { active = false; stop?.() }
   }, [])
 
   return <div ref={page}>
@@ -308,7 +301,7 @@ export default function App() {
       <section id="accessories" className="shell section">
         <SectionHeading label="Accessories" title="Tech for every day.">From your morning commute to your desk, find the accessories that fit your routine.</SectionHeading>
         <div className="bento">{accessories.map(item => <article className={`panel accessory ${item.image}`} key={item.name} data-reveal>
-          <Photo image={item.image} alt="" /><div><h3>{item.name}</h3><p>{item.description}</p></div>
+          <Photo image={item.image} alt={item.alt} /><div><h3>{item.name}</h3><p>{item.description}</p></div>
         </article>)}</div>
       </section>
       <section id="offers" className="shell section">
@@ -320,7 +313,7 @@ export default function App() {
       </section>
       <section id="about" className="about-band">
         <div className="shell section">
-          <SectionHeading label="About Sri Mobile India" title="Technology, up close.">Sri Mobile India is a multi-brand smartphone and accessories showroom in Muzaffarpur. Visit to explore different brands in one place and find the right fit for how you use your tech.</SectionHeading>
+          <SectionHeading label="About Sri Mobile India" title="Technology, up close.">Sri Mobile India is a multi-brand mobile showroom in Mithanpura, Muzaffarpur. Explore iPhone and Samsung smartphone lineups, mobile accessories and laptops, and ask the showroom which models are currently available.</SectionHeading>
           <h3 className="why-heading" data-reveal>Why visit Sri Mobile India?</h3>
           <div className="benefits grid md:grid-cols-3">
             {[

@@ -2,6 +2,7 @@ import { siApple, siGoogle, siMotorola, siOneplus, siOppo, siSamsung, siVivo, si
 import nothingLogo from './brand-logos/nothing.svg'
 import realmeLogo from './brand-logos/realme.svg'
 import iqooLogo from './brand-logos/iqoo.svg'
+import { business } from './business'
 
 export const brands = [
   ['Apple', siApple], ['Samsung', siSamsung], ['Vivo', siVivo], ['Oppo', siOppo],
@@ -28,16 +29,14 @@ export const laptopBrands = [
   { name: 'Infinix', families: 'INBook · GT Book' },
 ]
 
-const mapPin = '26.1490397,85.3910825'
-
 export const store = {
-  address: 'Mithanpura, Muzaffarpur, Bihar, India',
-  phone: '',
-  whatsapp: '',
+  address: business.displayAddress,
+  phone: business.phone,
+  whatsapp: business.phone,
   email: '',
   socials: [],
-  maps: 'https://maps.app.goo.gl/1QDkbhTEDqLS3QU67',
-  directions: `https://www.google.com/maps/dir/?api=1&destination=${mapPin}`,
+  maps: business.maps,
+  directions: `https://www.google.com/maps/dir/?api=1&destination=${business.latitude},${business.longitude}`,
   mapEmbed: 'https://maps.google.com/maps?cid=2184000089549514015&z=16&output=embed',
 }
 
@@ -48,10 +47,10 @@ export const phones = [
 ]
 
 export const accessories = [
-  { name: 'Personal audio', description: 'AirPods, earbuds & headphones', image: 'audio' },
-  { name: 'Smartwatches', description: 'Connected wearables', image: 'watch' },
-  { name: 'Power essentials', description: 'Chargers & power banks', image: 'power' },
-  { name: 'Mobile covers', description: 'Everyday protection', image: 'cases' },
+  { name: 'Personal audio', description: 'AirPods, earbuds & headphones', image: 'audio', alt: 'Wireless earbuds in a charging case beside over-ear headphones' },
+  { name: 'Smartwatches', description: 'Connected wearables', image: 'watch', alt: 'Dark smartwatch with a blue watch face' },
+  { name: 'Power essentials', description: 'Chargers & power banks', image: 'power', alt: 'Portable power bank, USB wall charger and charging cable' },
+  { name: 'Mobile covers', description: 'Everyday protection', image: 'cases', alt: 'Dark protective smartphone cases in a studio arrangement' },
 ]
 
 export const gallery = [
